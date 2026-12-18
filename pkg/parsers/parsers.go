@@ -241,6 +241,13 @@ func ParseArrayForFormData(params []interface{}, parent string, queryRespMap map
 			data = append(data, fmt.Sprintf("%s[]=%s", parent, parsed))
 		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 			data = append(data, fmt.Sprintf("%s[]=%v", parent, v.Int()))
+		case reflect.Float32, reflect.Float64:
+			// JSON numbers decode as float64; format them the same way
+			// ParseMapForFormData does (25.00 => 25, 20.10 => 20.1).
+			s64 := strconv.FormatFloat(v.Float(), 'f', -1, 64)
+			data = append(data, fmt.Sprintf("%s[]=%s", parent, s64))
+		case reflect.Bool:
+			data = append(data, fmt.Sprintf("%s[]=%t", parent, v.Bool()))
 		case reflect.Map:
 			m := value.(map[string]interface{})
 			// When we parse arrays of maps, we want to track the index of the element for the request

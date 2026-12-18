@@ -484,6 +484,40 @@ func TestParseArray(t *testing.T) {
 	require.Equal(t, "timezones=[\"Europe/Brussels\", \"Europe/Berlin\"]", output[4])
 }
 
+func TestParseArrayOfNumbersAndBooleansToFormData(t *testing.T) {
+	rawFixtureData := []byte(`{
+		"quantities": [1, 2, 3],
+		"prices": [10.50, 25.00],
+		"names": ["a", "b"],
+		"flags": [true, false],
+		"amount": 5,
+		"items": [{"tiers": [100, 200], "enabled": [true]}]
+	}`)
+
+	parsedFixtureData := make(map[string]interface{})
+	require.NoError(t, json.Unmarshal(rawFixtureData, &parsedFixtureData))
+
+	output, err := ParseToFormData(parsedFixtureData, make(map[string]gjson.Result))
+	require.NoError(t, err)
+	sort.Strings(output)
+
+	require.Equal(t, []string{
+		"amount=5",
+		"flags[]=false",
+		"flags[]=true",
+		"items[0][enabled][]=true",
+		"items[0][tiers][]=100",
+		"items[0][tiers][]=200",
+		"names[]=a",
+		"names[]=b",
+		"prices[]=10.5",
+		"prices[]=25",
+		"quantities[]=1",
+		"quantities[]=2",
+		"quantities[]=3",
+	}, output)
+}
+
 func TestParseArrayToJSON(t *testing.T) {
 	queryRespMap := map[string]gjson.Result{
 		"cust_bender": gjson.Parse(`{"id": "cust_bend123456789", "timezones": ["Europe/Brussels","Europe/Berlin"]}`),
